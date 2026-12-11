@@ -51,6 +51,16 @@ figcaption{padding:8px 14px;font:.85rem system-ui,sans-serif;color:#4a5568}
 .q small{display:block;margin-top:6px;font-family:system-ui,sans-serif;color:#4a5568}
 #res{font:700 1.2rem system-ui,sans-serif;color:var(--blue);margin:16px 0}
 #again{background:var(--red);color:#fff;border:0;border-radius:6px;padding:10px 18px;font:700 1rem system-ui,sans-serif;cursor:pointer;display:none}
+.mt{position:relative;display:grid;grid-template-columns:90px 1fr;column-gap:clamp(50px,18vw,160px);margin:12px 0}
+.mt svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.mt button{display:block;width:100%;margin-bottom:12px;padding:10px 12px;font:1rem system-ui,sans-serif;background:#fff;border:2px solid var(--blue);border-radius:6px;cursor:pointer;color:var(--ink);text-align:left}
+.mt #ml button{font-weight:700;text-align:center;color:var(--blue)}
+.mt button.sel{background:var(--blue);color:#fff}
+.mt button.done{background:#e4f5e9;border-color:#2e9e57;color:var(--ink);cursor:default}
+#mtmsg,#tfres{font:700 1.05rem system-ui,sans-serif;color:var(--blue);min-height:1.5em}
+.act{background:var(--red);color:#fff;border:0;border-radius:6px;padding:8px 16px;font:700 .95rem system-ui,sans-serif;cursor:pointer}
+.tfb{display:flex;gap:8px}
+.tfb button{width:auto;flex:1;text-align:center}
 .gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:24px}
 .gal img{width:100%;height:170px;object-fit:cover;border-radius:6px;border-bottom:4px solid var(--blue)}
 .concl{background:var(--blue);color:#fff;max-width:none;border-top:6px solid var(--red)}
@@ -62,7 +72,7 @@ footer a{color:var(--blue)}
 </style>
 </head>
 <body>
-<nav><b>Tack–Kissinger</b><a href="#introduccion">Introducción</a><a href="#antecedentes">Antecedentes</a><a href="#porque">Cómo y por qué</a><a href="#desarrollo">Los 8 principios</a><a href="#aporte">En camino a 1977</a><a href="#conclusion">Conclusión</a><a href="#quiz">Cuestionario</a></nav>
+<nav><b>Tack–Kissinger</b><a href="#introduccion">Introducción</a><a href="#antecedentes">Antecedentes</a><a href="#porque">Cómo y por qué</a><a href="#desarrollo">Los 8 principios</a><a href="#aporte">En camino a 1977</a><a href="#conclusion">Conclusión</a><a href="#actividades">Actividades</a><a href="#quiz">Cuestionario</a></nav>
 
 <!-- ENTRADA -->
 <header class="hero">
@@ -162,6 +172,20 @@ footer a{color:var(--blue)}
   <p>Más que un tratado final, fueron la base de principios sobre la cual se construyó la negociación que, tres años y siete meses después, culminó en los Tratados Torrijos–Carter. Sin ese marco, el camino hacia la plena soberanía panameña sobre el Canal habría sido mucho más largo e incierto.</p>
 </div></section>
 
+<section class="alt" id="actividades"><div>
+  <h2>Actividad 1: une con flechas</h2>
+  <p>Toca una fecha y luego el hecho que le corresponde. Si es correcto, la flecha se queda en verde.</p>
+  <div class="mt" id="mt"><svg id="mts"></svg><div id="ml"></div><div id="mr"></div></div>
+  <p id="mtmsg"></p>
+  <button class="act" onclick="mStart()">Reiniciar</button>
+
+  <h2 style="margin-top:48px">Actividad 2: verdadero o falso</h2>
+  <p>Lee cada frase y elige. Verás la corrección al instante.</p>
+  <div id="tf"></div>
+  <p id="tfres"></p>
+  <button class="act" onclick="tStart()">Reiniciar</button>
+</div></section>
+
 <section id="quiz">
   <h2>Cuestionario final</h2>
   <p>Pon a prueba lo que aprendiste. Toca una respuesta para ver si es correcta.</p>
@@ -219,6 +243,92 @@ function start(){
 }
 start();
 </script>
+<script>
+var MD=[["1903","Tratado Hay–Bunau-Varilla, con derechos a perpetuidad"],["1964","Disturbios por la bandera en la Zona del Canal"],["1974","Firma del Acuerdo Tack–Kissinger"],["1977","Firma de los Tratados Torrijos–Carter"]];
+var sel,links,order,matched;
+function mStart(){
+  sel=null;links=[];matched=0;
+  order=[0,1,2,3].sort(function(){return Math.random()-.5});
+  var L=document.getElementById("ml"),R=document.getElementById("mr");
+  L.innerHTML="";R.innerHTML="";
+  MD.forEach(function(d,i){
+    var b=document.createElement("button");b.textContent=d[0];b.id="l"+i;
+    b.onclick=function(){if(b.className.indexOf("done")>-1)return;
+      MD.forEach(function(x,k){var e=document.getElementById("l"+k);if(e.className.indexOf("done")<0)e.className=""});
+      sel=i;b.className="sel";document.getElementById("mtmsg").textContent=""};
+    L.appendChild(b);
+  });
+  order.forEach(function(i){
+    var b=document.createElement("button");b.textContent=MD[i][1];b.id="r"+i;
+    b.onclick=function(){
+      if(b.className.indexOf("done")>-1)return;
+      if(sel===null){document.getElementById("mtmsg").textContent="Primero toca una fecha.";return}
+      var l=sel;
+      if(l===i){
+        links.push({l:l,r:i,ok:true});
+        b.className="done";document.getElementById("l"+l).className="done";
+        matched++;sel=null;
+        document.getElementById("mtmsg").textContent=matched===4?"¡Excelente! Uniste las 4 correctamente.":"¡Correcto!";
+        draw();
+      }else{
+        var t={l:l,r:i,ok:false};links.push(t);draw();
+        document.getElementById("mtmsg").textContent="No coincide. Intenta otra vez.";
+        setTimeout(function(){links.splice(links.indexOf(t),1);draw()},900);
+      }
+    };
+    R.appendChild(b);
+  });
+  draw();
+}
+function draw(){
+  var c=document.getElementById("mt"),s=document.getElementById("mts");
+  var cr=c.getBoundingClientRect();
+  var h='<defs><marker id="ag" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2e9e57"/></marker><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#c8102e"/></marker></defs>';
+  links.forEach(function(k){
+    var a=document.getElementById("l"+k.l).getBoundingClientRect(),b=document.getElementById("r"+k.r).getBoundingClientRect();
+    var x1=a.right-cr.left+2,y1=a.top+a.height/2-cr.top,x2=b.left-cr.left-4,y2=b.top+b.height/2-cr.top;
+    h+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(k.ok?"#2e9e57":"#c8102e")+'" stroke-width="3" marker-end="url(#'+(k.ok?"ag":"ar")+')"/>';
+  });
+  s.innerHTML=h;
+}
+window.addEventListener("resize",draw);
+
+var TF=[
+{q:"El acuerdo de 1974 fue un tratado definitivo.",a:false,e:"Fue una declaración de principios, la hoja de ruta para redactar el tratado."},
+{q:"El Acuerdo Tack–Kissinger se firmó el 7 de febrero de 1974.",a:true,e:"Se firmó en la ciudad de Panamá en esa fecha."},
+{q:"Juan Antonio Tack era el ministro de Relaciones Exteriores de Panamá.",a:true,e:"Él formuló “Las Causas del Conflicto”."},
+{q:"Los principios mantenían el concepto de perpetuidad del Canal.",a:false,e:"El segundo principio eliminaba la perpetuidad y fijaba una fecha de terminación."},
+{q:"Panamá participaría en la administración y la defensa del Canal.",a:true,e:"Así lo establecían los principios 6 y 7."},
+{q:"Los Tratados Torrijos–Carter se firmaron en 1964.",a:false,e:"Se firmaron el 7 de septiembre de 1977."},
+{q:"El Tratado de 1903 seguiría igual, sin cambios.",a:false,e:"El primer principio decía que sería abrogado por un tratado enteramente nuevo."},
+{q:"Los principios sirvieron de base para negociar los tratados de 1977.",a:true,e:"Fueron la hoja de ruta de las negociaciones posteriores."}
+];
+var tS,tD;
+function tStart(){
+  tS=0;tD=0;
+  document.getElementById("tfres").textContent="";
+  var box=document.getElementById("tf");box.innerHTML="";
+  TF.forEach(function(it,i){
+    var d=document.createElement("div");d.className="q";
+    var p=document.createElement("p");p.textContent=(i+1)+". "+it.q;d.appendChild(p);
+    var row=document.createElement("div");row.className="tfb";
+    var fb=document.createElement("small");
+    [true,false].forEach(function(v){
+      var b=document.createElement("button");b.textContent=v?"Verdadero":"Falso";
+      b.onclick=function(){
+        var bs=row.querySelectorAll("button");
+        bs.forEach(function(x){x.disabled=true});
+        if(v===it.a){b.className="ok";tS++;fb.textContent="¡Correcto! "+it.e}
+        else{b.className="no";bs[it.a?0:1].className="ok";fb.textContent="Incorrecto. "+it.e}
+        tD++;
+        if(tD===TF.length)document.getElementById("tfres").textContent="Resultado: "+tS+" de "+TF.length;
+      };
+      row.appendChild(b);
+    });
+    d.appendChild(row);d.appendChild(fb);box.appendChild(d);
+  });
+}
+mStart();tStart();
+</script>
 </body>
 </html>
-
