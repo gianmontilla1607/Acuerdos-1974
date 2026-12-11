@@ -61,6 +61,21 @@ figcaption{padding:8px 14px;font:.85rem system-ui,sans-serif;color:#4a5568}
 .act{background:var(--red);color:#fff;border:0;border-radius:6px;padding:8px 16px;font:700 .95rem system-ui,sans-serif;cursor:pointer}
 .tfb{display:flex;gap:8px}
 .tfb button{width:auto;flex:1;text-align:center}
+.ord{display:grid;gap:8px;margin:12px 0}
+.ord button{padding:12px;font:1rem system-ui,sans-serif;background:#fff;border:2px solid var(--blue);border-radius:6px;cursor:pointer;text-align:left;color:var(--ink)}
+.ord button.done{background:#e4f5e9;border-color:#2e9e57;cursor:default}
+.ord button.no{background:#fde8ea;border-color:var(--red)}
+.cz{background:#fff;border:1px solid var(--line);border-left:5px solid var(--red);border-radius:6px;padding:12px 16px;margin-bottom:10px;line-height:2.1}
+.cz select{font:1rem system-ui,sans-serif;padding:4px 6px;border:2px solid var(--blue);border-radius:6px;background:#fff;color:var(--ink)}
+.cz select.ok{border-color:#2e9e57;background:#e4f5e9}
+.cz select.no{border-color:var(--red);background:#fde8ea}
+.fcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0}
+.fcs button{min-height:130px;padding:14px;font:1rem system-ui,sans-serif;border:2px solid var(--blue);border-radius:8px;background:#fff;color:var(--blue);font-weight:700;cursor:pointer}
+.fcs button.back{background:var(--blue);color:#fff;font-weight:400;border-color:var(--red)}
+.mem{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.mem button{min-height:90px;padding:8px;font:.95rem system-ui,sans-serif;font-weight:700;border:2px solid var(--blue);border-radius:8px;background:var(--blue);color:#fff;cursor:pointer}
+.mem button.up{background:#fff;color:var(--blue)}
+.mem button.ok{background:#e4f5e9;color:var(--ink);border-color:#2e9e57;cursor:default}
 .gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:24px}
 .gal img{width:100%;height:170px;object-fit:cover;border-radius:6px;border-bottom:4px solid var(--blue)}
 .concl{background:var(--blue);color:#fff;max-width:none;border-top:6px solid var(--red)}
@@ -184,6 +199,28 @@ footer a{color:var(--blue)}
   <div id="tf"></div>
   <p id="tfres"></p>
   <button class="act" onclick="tStart()">Reiniciar</button>
+
+  <h2 style="margin-top:48px">Actividad 3: ordena la línea de tiempo</h2>
+  <p>Toca los hechos en orden, del más antiguo al más reciente.</p>
+  <div class="ord" id="ord"></div>
+  <p id="ordmsg" style="font:700 1.05rem system-ui,sans-serif;color:var(--blue);min-height:1.5em"></p>
+  <button class="act" onclick="oStart()">Reiniciar</button>
+
+  <h2 style="margin-top:48px">Actividad 4: completa las frases</h2>
+  <p>Elige la palabra correcta en cada espacio.</p>
+  <div id="cz"></div>
+  <p id="czmsg" style="font:700 1.05rem system-ui,sans-serif;color:var(--blue);min-height:1.5em"></p>
+  <button class="act" onclick="cStart()">Reiniciar</button>
+
+  <h2 style="margin-top:48px">Actividad 5: tarjetas de repaso</h2>
+  <p>Toca una tarjeta para ver la respuesta. Tócala otra vez para volver.</p>
+  <div class="fcs" id="fcs"></div>
+
+  <h2 style="margin-top:48px">Actividad 6: juego de memoria</h2>
+  <p>Voltea dos cartas y encuentra las parejas: fecha con hecho, y personaje con cargo.</p>
+  <div class="mem" id="mem"></div>
+  <p id="memmsg" style="font:700 1.05rem system-ui,sans-serif;color:var(--blue);min-height:1.5em"></p>
+  <button class="act" onclick="memStart()">Reiniciar</button>
 </div></section>
 
 <section id="quiz">
@@ -244,11 +281,11 @@ function start(){
 start();
 </script>
 <script>
-var MD=[["1903","Tratado Hay–Bunau-Varilla, con derechos a perpetuidad"],["1964","Disturbios por la bandera en la Zona del Canal"],["1974","Firma del Acuerdo Tack–Kissinger"],["1977","Firma de los Tratados Torrijos–Carter"]];
+var MD=[["1903","Tratado Hay–Bunau-Varilla, con derechos a perpetuidad"],["1936","Se revisan términos del tratado de 1903, sin eliminar la perpetuidad"],["1955","Nueva revisión del tratado, sin resolver el fondo del problema"],["1964","Disturbios por la bandera en la Zona del Canal"],["1973","Ellsworth Bunker asume como negociador jefe de Estados Unidos"],["1974","Firma del Acuerdo Tack–Kissinger"],["1977","Firma de los Tratados Torrijos–Carter"],["1999","Fin del tratado: Panamá asume el Canal el 31 de diciembre"]];
 var sel,links,order,matched;
 function mStart(){
   sel=null;links=[];matched=0;
-  order=[0,1,2,3].sort(function(){return Math.random()-.5});
+  order=MD.map(function(_,i){return i}).sort(function(){return Math.random()-.5});
   var L=document.getElementById("ml"),R=document.getElementById("mr");
   L.innerHTML="";R.innerHTML="";
   MD.forEach(function(d,i){
@@ -268,7 +305,7 @@ function mStart(){
         links.push({l:l,r:i,ok:true});
         b.className="done";document.getElementById("l"+l).className="done";
         matched++;sel=null;
-        document.getElementById("mtmsg").textContent=matched===4?"¡Excelente! Uniste las 4 correctamente.":"¡Correcto!";
+        document.getElementById("mtmsg").textContent=matched===MD.length?"¡Excelente! Uniste las "+MD.length+" correctamente.":"¡Correcto!";
         draw();
       }else{
         var t={l:l,r:i,ok:false};links.push(t);draw();
@@ -329,6 +366,113 @@ function tStart(){
   });
 }
 mStart();tStart();
+
+var OE=["1903: Tratado Hay–Bunau-Varilla","1964: Disturbios por la bandera en la Zona del Canal","1973: Bunker asume como negociador jefe de EE. UU.","1974: Firma del Acuerdo Tack–Kissinger","1977: Firma de los Tratados Torrijos–Carter","1999: Panamá asume el Canal"];
+var onext;
+function oStart(){
+  onext=0;
+  document.getElementById("ordmsg").textContent="";
+  var box=document.getElementById("ord");box.innerHTML="";
+  OE.map(function(_,i){return i}).sort(function(){return Math.random()-.5}).forEach(function(i){
+    var b=document.createElement("button");b.textContent=OE[i];
+    b.onclick=function(){
+      if(b.className==="done")return;
+      var m=document.getElementById("ordmsg");
+      if(i===onext){
+        b.className="done";b.textContent=(onext+1)+". "+OE[i];onext++;
+        m.textContent=onext===OE.length?"¡Perfecto! Ordenaste toda la línea de tiempo.":"¡Bien! Sigue con el siguiente.";
+      }else{
+        b.className="no";m.textContent="Ese no es el siguiente. Intenta otra vez.";
+        setTimeout(function(){if(b.className==="no")b.className=""},700);
+      }
+    };
+    box.appendChild(b);
+  });
+}
+
+var CZ=[
+{p:["El acuerdo se firmó en la ciudad de "," el 7 de febrero de 1974."],o:["Panamá","Washington","Nueva York"],a:0},
+{p:["Juan Antonio Tack era ministro de "," de Panamá."],o:["Educación","Relaciones Exteriores","Hacienda"],a:1},
+{p:["El acuerdo estableció "," principios."],o:["5","12","8"],a:2},
+{p:["El segundo principio eliminaba la "," del tratado."],o:["perpetuidad","bandera","neutralidad"],a:0},
+{p:["Los Tratados Torrijos–Carter se firmaron en "," ."],o:["1964","1977","1974"],a:1}
+];
+var cOk;
+function cStart(){
+  cOk=0;
+  document.getElementById("czmsg").textContent="";
+  var box=document.getElementById("cz");box.innerHTML="";
+  CZ.forEach(function(it){
+    var d=document.createElement("div");d.className="cz";
+    d.appendChild(document.createTextNode(it.p[0]));
+    var sel=document.createElement("select");
+    var ph=document.createElement("option");ph.textContent="elige…";ph.value="";sel.appendChild(ph);
+    it.o.forEach(function(t,j){var o=document.createElement("option");o.textContent=t;o.value=j;sel.appendChild(o)});
+    sel.onchange=function(){
+      if(sel.value==="")return;
+      var m=document.getElementById("czmsg");
+      if(+sel.value===it.a){sel.className="ok";sel.disabled=true;cOk++;
+        m.textContent=cOk===CZ.length?"¡Excelente! Completaste todas las frases.":"¡Correcto!"}
+      else{sel.className="no";m.textContent="No es esa. Intenta otra vez."}
+    };
+    d.appendChild(sel);d.appendChild(document.createTextNode(it.p[1]));
+    box.appendChild(d);
+  });
+}
+
+var FC=[
+["Juan Antonio Tack","Ministro de Relaciones Exteriores de Panamá. Formuló “Las Causas del Conflicto”."],
+["Henry Kissinger","Secretario de Estado de EE. UU. Firmó el acuerdo con Tack en 1974."],
+["Omar Torrijos","General que lideró a Panamá en esos años. Dio nombre a los tratados de 1977."],
+["Jimmy Carter","Presidente de EE. UU. que impulsó el acuerdo definitivo de 1977."],
+["Ellsworth Bunker","Negociador jefe de EE. UU. para el Canal desde 1973."],
+["Perpetuidad","Que dura para siempre. Los principios la eliminaron."],
+["Zona del Canal","Franja de territorio panameño donde EE. UU. ejercía jurisdicción según el tratado de 1903."],
+["Acuerdo Tack–Kissinger","Declaración de 8 principios (7 de febrero de 1974): la hoja de ruta para el nuevo tratado."]
+];
+function fcStart(){
+  var box=document.getElementById("fcs");box.innerHTML="";
+  FC.forEach(function(c){
+    var b=document.createElement("button");b.textContent=c[0];
+    b.onclick=function(){
+      var back=b.className==="back";
+      b.className=back?"":"back";b.textContent=back?c[0]:c[1];
+    };
+    box.appendChild(b);
+  });
+}
+var MP=[["1974","Acuerdo Tack–Kissinger"],["1964","Disturbios por la bandera"],["1977","Tratados Torrijos–Carter"],["Tack","Canciller de Panamá"],["Kissinger","Secretario de Estado de EE. UU."],["Bunker","Negociador jefe de EE. UU."]];
+var mUp,mLock,mPairs,mMoves;
+function memStart(){
+  mUp=[];mLock=false;mPairs=0;mMoves=0;
+  document.getElementById("memmsg").textContent="";
+  var cards=[];
+  MP.forEach(function(p,i){cards.push({id:i,t:p[0]});cards.push({id:i,t:p[1]})});
+  cards.sort(function(){return Math.random()-.5});
+  var box=document.getElementById("mem");box.innerHTML="";
+  cards.forEach(function(c){
+    var b=document.createElement("button");b.textContent="?";
+    b.onclick=function(){
+      if(mLock||b.className!=="")return;
+      b.className="up";b.textContent=c.t;
+      mUp.push({b:b,c:c});
+      if(mUp.length===2){
+        mMoves++;
+        var x=mUp[0],y=mUp[1];mUp=[];
+        if(x.c.id===y.c.id){
+          x.b.className="ok";y.b.className="ok";mPairs++;
+          document.getElementById("memmsg").textContent=mPairs===MP.length?"¡Lo lograste en "+mMoves+" intentos!":"¡Pareja encontrada!";
+        }else{
+          mLock=true;
+          document.getElementById("memmsg").textContent="No son pareja.";
+          setTimeout(function(){x.b.className="";x.b.textContent="?";y.b.className="";y.b.textContent="?";mLock=false},900);
+        }
+      }
+    };
+    box.appendChild(b);
+  });
+}
+oStart();cStart();fcStart();memStart();
 </script>
 </body>
 </html>
